@@ -199,6 +199,14 @@ img.eimg{width:1.3em;height:1.3em;border-radius:50%;object-fit:cover;vertical-al
 #legal{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:6px 12px;font-size:12px;line-height:1.3;color:#d6c8ffdd;text-shadow:0 0 6px #9b5cff66;letter-spacing:.3px;text-align:center;background:#0a0720b8;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-top:1px solid #9b5cff66;box-shadow:0 -2px 14px -4px #9b5cff}
 body{padding-bottom:58px!important}
 .tglow{pointer-events:none;animation:tgl 1s ease-in-out infinite alternate}@keyframes tgl{from{opacity:.75}to{opacity:1}}
+#lcol{display:contents}#specs{order:5;width:300px;max-width:100%}
+@media(min-width:1000px){#lcol{display:flex;flex-direction:column;gap:10px;width:210px;align-self:flex-start}#specs{order:0;width:auto}}
+#specs{--n:#c9a6ff;padding:8px 10px;text-align:left;box-sizing:border-box;background:repeating-linear-gradient(0deg,#ffffff0a 0 1px,#0000 1px 4px),linear-gradient(160deg,#2a1666a6,#0a0a2c9e 55%,#0a1c40a6);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);border:1.5px solid var(--n);border-radius:16px;box-shadow:0 0 16px -3px var(--n),inset 0 0 20px -9px var(--n)}
+#specs[hidden]{display:none}#specs h4{margin:0 0 4px;font-size:14px;color:var(--n);text-shadow:0 0 8px var(--n);letter-spacing:.4px}
+#specs .r{display:flex;align-items:center;gap:8px;padding:2px 0;font-weight:600;font-size:14px;border-bottom:1px solid #ffffff12}#specs .r:last-child{border-bottom:0}
+#specs .fl{flex:none;width:20px;display:grid;place-items:center}#specs .fl img{width:20px;height:14px;object-fit:cover;border-radius:2px}#specs .sn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#specs .no{opacity:.6;font-size:13px}
+#watch{display:block;width:100%;padding:12px 8px;border-radius:14px;font:700 17px Fredoka,"Trebuchet MS",sans-serif;color:#e9dcff;background:#0b0824cc;border:2px solid #c9a6ff;box-shadow:0 0 14px -3px #c9a6ff}#watch[hidden]{display:none}
+.pl.sit{cursor:pointer}#sounds.nospec button.sb{opacity:.35;pointer-events:none;filter:grayscale(1)}.pl.sit:hover{filter:brightness(1.3)}
 </style></head><body>
 <div id="head"><h1 data-text="Ludo on Crack">Ludo on Crack</h1><button id="mute" aria-label="Mute sounds">🔊</button><button id="fs" aria-label="Full screen" title="Full screen" hidden>⛶</button></div>
 <style>#games{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px auto 10px}#games a{--n:#19e3ff;padding:6px 14px;border-radius:12px;font:700 14px Fredoka,"Trebuchet MS",sans-serif;color:var(--n);text-decoration:none;text-shadow:0 0 6px var(--n);border:1.5px solid var(--n);background:#0b0824b3;box-shadow:0 0 10px -3px var(--n);white-space:nowrap}#games a:hover{color:#fff;box-shadow:0 0 16px -2px var(--n)}#games a.on{color:#2a1a00;text-shadow:none;border-color:#fff;background:linear-gradient(135deg,#ffd23c,#ff9a1f);box-shadow:0 0 12px #ffd23c99;pointer-events:none}</style>
@@ -211,11 +219,11 @@ body{padding-bottom:58px!important}
 <input id="name" maxlength="14" placeholder="Your name">
 <div id="npsel"><label><input type="radio" name="np" value="4" checked><span class="nb"><i>🎲</i>4 Players</span></label><label><input type="radio" name="np" value="6"><span class="nb"><i>🎲</i>6 Players</span></label></div>
 <div id="tmsel" style="display:none"><label><input type="radio" name="tm" value="ffa" checked><span class="nb"><i>⚔️</i>Free for all</span></label><label><input type="radio" name="tm" value="team"><span class="nb"><i>🤝</i><span id="tmlab">2x2x2 teams</span></span></label></div>
-<button id="go">Create room</button>
+<button id="go">Create room</button><button id="watch" hidden>👀 Watch as spectator</button>
 <p id="msg"></p>
 </div>
 <div id="game">
-<div id="bar"><label class="mrow">Board skin: <select id="skin" aria-label="Board skin"></select></label><label class="mrow">Pawn skin: <select id="peon" aria-label="Pawn style"></select></label><label class="mrow">Dice skin: <select id="dice" aria-label="Dice style"></select></label><div id="sounds"><h3>🎛️ Soundboard <button id="sbmute" type="button" title="Mute soundboard sounds" aria-label="Mute soundboard sounds">🔊</button></h3></div></div>
+<div id="lcol"><div id="bar"><label class="mrow">Board skin: <select id="skin" aria-label="Board skin"></select></label><label class="mrow">Pawn skin: <select id="peon" aria-label="Pawn style"></select></label><label class="mrow">Dice skin: <select id="dice" aria-label="Dice style"></select></label><div id="sounds"><h3>🎛️ Soundboard <button id="sbmute" type="button" title="Mute soundboard sounds" aria-label="Mute soundboard sounds">🔊</button></h3></div></div><div id="specs" hidden></div></div>
 <div id="left"><div id="announcer"></div><div id="wrap"><svg id="bd" viewBox="0 0 15 15"></svg><div id="wait">Waiting for Players…</div></div><div id="cards"></div><p><span id="status"></span> <b id="clock"></b></p></div>
 <div id="side">
 <div><button id="inv">Copy invite link</button> <button id="start">Start</button> <button id="addbot">+ Bot</button></div>
@@ -268,7 +276,8 @@ const ROT=()=>NP===6?210-60*me:(3-me)*90;
 const room=new URLSearchParams(location.search).get('r');
 let peer,hostConn,conns=[],S,me=-1,isHost=!room,timer;
 let key;try{key=sessionStorage.k||(sessionStorage.k=Math.random().toString(36).slice(2))}catch(e){key=Math.random().toString(36).slice(2)}
-if(room){$('go').textContent='Join game';$('npsel').style.display='none'}
+if(room){$('go').textContent='Join game';$('npsel').style.display='none';$('watch').hidden=false}
+let wantSpec=false;
 const updTm=()=>{$('tmsel').style.display=room?'none':'flex';$('tmlab').textContent=+document.querySelector('input[name=np]:checked').value===6?'2x2x2 teams':'2x2 teams'};document.querySelectorAll('input[name=np]').forEach(r=>r.onchange=updTm);updTm();
 
 // ---- Connection layer ----------------------------------------------------------------------------
@@ -297,7 +306,7 @@ function closeAll(){
 }
 function netFail(text){
  netRun++;clearTimeout(netTimer);clearInterval(icePoll);clearInterval(joinRetry);
- $('msg').textContent=text;$('go').disabled=false;joined=false;closeAll();
+ $('msg').textContent=text;$('go').disabled=$('watch').disabled=false;joined=false;closeAll();
 }
 function netStage(text,ms,f){
  $('msg').textContent=text;clearTimeout(netTimer);
@@ -322,12 +331,15 @@ try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';myCC=TZC[z.spli
  if(!myCC)for(const l of navigator.languages||[navigator.language]){const r=((l||'').split('-')[1]||'').toUpperCase();if(okCC(r)){myCC=r;break}}}catch(e){}
 try{const ac=new AbortController();setTimeout(()=>ac.abort(),3000);fetch('https://api.country.is/',{signal:ac.signal}).then(r=>r.json()).then(j=>{if(okCC(j.country)){myCC=j.country;if(typeof S!=='undefined'&&S&&isHost&&S.p&&S.p[0]&&!S.p[0].cc){S.p[0].cc=myCC;sync()}}}).catch(()=>{})}catch(e){}
 $('go').onclick=()=>{
+ wantSpec=false;go2()};
+$('watch').onclick=()=>{wantSpec=true;go2()};
+function go2(){
  const name=$('name').value.trim()||'Player';
  if(typeof Peer==='undefined'&&typeof mqtt==='undefined'){$('msg').textContent=T_LIB;return}
- $('go').disabled=true;joined=false;opened=false;peerGone=false;
+ $('go').disabled=$('watch').disabled=true;joined=false;opened=false;peerGone=false;
  netRun++;closeAll();
  isHost?startHost(name):startJoin(name,room);
-};
+}
 async function startHost(name){
  const run=++netRun;
  netStage('1/3 Setting up the room…',30000,T_SERVICE);
@@ -406,7 +418,7 @@ function startJoin(name,id){
     if(t.endsWith('/all')){if(joined&&txVia==='mq')$('status').textContent='Lost contact with the host…';return}
     onHostMsg(m,'mq');
    });
-   const hello=JSON.stringify({k:key,m:{a:'join',name,key,cc:myCC,dk:diceSkin}}),hi=()=>{if(!joined&&mq===c)c.publish(UP,hello)};
+   const hello=JSON.stringify({k:key,m:{a:'join',name,key,cc:myCC,dk:diceSkin,spec:wantSpec}}),hi=()=>{if(!joined&&mq===c)c.publish(UP,hello)};
    hi();joinRetry=setInterval(hi,2500);
    c.on('connect',()=>{if(joined&&txVia==='mq')c.publish(UP,hello)});
   }).catch(()=>{if(run===netRun){relayState='unreachable';shown()}});
@@ -422,7 +434,7 @@ function startJoin(name,id){
   peer.on('open',()=>{
    hostConn=peer.connect('nlsc-'+id,{reliable:true});
    icePoll=setInterval(()=>{const st=hostConn&&hostConn.peerConnection&&hostConn.peerConnection.iceConnectionState;if(st&&!hostConn.open){directState=st;shown()}},700);
-   hostConn.on('open',()=>{opened=true;directState='connected';shown();hostConn.send({a:'join',name,key,cc:myCC,dk:diceSkin})});
+   hostConn.on('open',()=>{opened=true;directState='connected';shown();hostConn.send({a:'join',name,key,cc:myCC,dk:diceSkin,spec:wantSpec})});
    hostConn.on('data',m=>onHostMsg(m,'peer'));
    hostConn.on('close',()=>{if(joined&&txVia==='peer')$('status').textContent='The host left the game.'});
   });
@@ -433,6 +445,15 @@ addEventListener('pagehide',()=>{try{
  if(mq&&!isHost&&joined)mq.publish(TP+joinId+'/up',JSON.stringify({k:key,m:{a:'bye'}}));
  if(mq&&isHost&&S)mq.publish(TP+S.id+'/all',JSON.stringify({a:'hostgone'}));
 }catch(e){}});
+function renderSpecs(){
+ const sb=$('sounds');if(sb){sb.classList.toggle('nospec',me<0);sb.title=me<0?'Spectators can only use the chat':''}
+ const b=$('specs');if(!b||!V)return;b.hidden=false;const L=V.spec||[];
+ b.textContent='';const h=document.createElement('h4');h.textContent='👀 Spectators ('+L.length+')';b.append(h);
+ if(!L.length){const e=document.createElement('div');e.className='no';e.textContent='Nobody is watching';b.append(e)}
+ L.forEach(x=>{const r=document.createElement('div');r.className='r';const f=document.createElement('span');f.className='fl';
+  if(okCC(x.cc)){const im=new Image();im.src='https://flagcdn.com/w40/'+x.cc.toLowerCase()+'.png';im.alt=x.cc;im.onerror=()=>{f.textContent=String.fromCodePoint(...[...x.cc].map(ch=>127397+ch.charCodeAt(0)))};f.append(im)}else f.textContent='👤';
+  const n=document.createElement('span');n.className='sn';n.textContent=x.name;r.append(f,n);b.append(r)});
+}
 function show(){$('announcer').style.display='block';$('bar').style.display='flex';$('lobby').style.display='none';$('game').style.display='flex'}
 function clock(){S.end=Date.now()+20000+(S.anim||0);S.auto=false}
 function timeoutPlay(){
@@ -448,8 +469,8 @@ function timeoutPlay(){
 function sync(){
  if(S.win>=0&&!S.on&&!S.lbDone)recWin();
  const left=Math.max(0,(S.end||0)-Date.now());
- const snap=JSON.stringify({...S,left,p:S.p.map(p=>p&&{name:p.name,bot:p.bot,cc:p.cc,dk:p.dk})});
- conns.forEach(c=>c.send({a:'state',s:JSON.parse(snap),you:c.seat}));
+ const snap=JSON.stringify({...S,left,p:S.p.map(p=>p&&{name:p.name,bot:p.bot,cc:p.cc,dk:p.dk}),spec:(S.spec||[]).map(x=>({name:x.name,cc:x.cc}))});
+ conns.forEach(c=>c.send({a:'state',s:JSON.parse(snap),you:c.spec?-1:c.seat}));
  incoming(JSON.parse(snap));clearTimeout(timer);
  if(!S.on)return;
  const m=S.roll&&!S.p[S.turn].bot?moves():[];
@@ -459,13 +480,29 @@ function sync(){
 function host(c,m){
  if(m.a==='join'){
   let s=S.p.findIndex(p=>p&&p.key===m.key);
-  if(s<0&&!S.on)s=ORDER(NP).find(i=>!S.p[i])??-1;
-  if(s<0){c.send({a:'no',text:'The room is full or the game already started.'});return}
+  if(s<0&&!S.on&&!m.spec)s=ORDER(NP).find(i=>!S.p[i])??-1;
+  if(s<0){addSpec(c,m);return}
+  c.spec=false;dropSpec(m.key);
   S.p[s]={name:String(m.name).slice(0,14),key:m.key,cc:okCC(String(m.cc))?m.cc:'',dk:DICE[m.dk]?m.dk:'Ivory'};c.seat=s;
   conns=conns.filter(x=>x===c||!(x.seat===s&&x.t===c.t));if(!conns.includes(c))conns.push(c);sync();
- }else if(c.seat!=null)act(c.seat,m);
+ }else if(c.spec)specAct(c,m);
+ else if(c.seat!=null)act(c.seat,m);
+}
+// ---- spectators: watch, chat and use the soundboard; can take a free seat before the game starts ----
+function addSpec(c,m){
+ S.spec=S.spec||[];c.spec=true;c.seat=null;c.key=m.key;c.sname=String(m.name).slice(0,14);
+ const cc=okCC(String(m.cc))?m.cc:'';const ex=S.spec.find(x=>x.key===m.key);
+ if(ex){ex.name=c.sname;ex.cc=cc}else S.spec.push({key:m.key,name:c.sname,cc});
+ conns=conns.filter(x=>x===c||!(x.spec&&x.key===m.key&&x.t===c.t));if(!conns.includes(c))conns.push(c);sync();
+}
+function dropSpec(k){if(S.spec)S.spec=S.spec.filter(x=>x.key!==k)}
+function specAct(c,m){
+ if(m.a==='chat'){const o={a:'chat',seat:-1,name:c.sname+' (spectator)',text:String(m.text).slice(0,200),o:m.o?String(m.o).slice(0,200):''};conns.forEach(x=>x.send(o));chat(o);return}
+ if(m.a==='sit'){const t=+m.seat;if(S.on||!(t>=0&&t<NP)||(S.p[t]&&!S.p[t].bot))return;
+  const sp=(S.spec||[]).find(x=>x.key===c.key);S.p[t]={name:c.sname,key:c.key,cc:sp?sp.cc:'',dk:'Ivory'};c.spec=false;c.seat=t;dropSpec(c.key);sync()}
 }
 function gone(c){
+ if(c.spec){conns=conns.filter(x=>x!==c);if(!conns.some(x=>x.spec&&x.key===c.key))dropSpec(c.key);return sync()}
  if(!conns.includes(c))return;
  conns=conns.filter(x=>x!==c);
  if(conns.some(x=>x.seat===c.seat))return;
@@ -477,7 +514,7 @@ function act(s,m){
  if(m.a==='chat'){const o={a:'chat',seat:s,name:S.p[s].name,text:String(m.text).slice(0,200),o:m.o?String(m.o).slice(0,200):''};conns.forEach(c=>c.send(o));chat(o);return}
  if(m.a==='dice'){if(DICE[m.dk]&&S.p[s]&&!S.p[s].bot){S.p[s].dk=m.dk;sync()}return}
  if(m.a==='sfx'){const x=BOARD.find(x=>x.id===m.k);if(!x)return;const o={a:'chat',seat:s,name:S.p[s].name,text:'',sfx:x.id};conns.forEach(c=>c.send(o));chat(o);return}
- if(m.a==='sit'){const t=+m.seat;if(S.on||!S.tm||!(t>=0&&t<NP)||t===s)return;if(S.p[t]&&!S.p[t].bot)return;const a=S.p[s],b=S.p[t];S.p[t]=a;S.p[s]=b||null;conns.forEach(x=>{if(x.seat===s)x.seat=t});if(me===s&&isHost)me=t;sync();return}
+ if(m.a==='sit'){const t=+m.seat;if(S.on||!(t>=0&&t<NP)||t===s)return;if(S.p[t]&&!S.p[t].bot)return;const a=S.p[s],b=S.p[t];S.p[t]=a;S.p[s]=b||null;conns.forEach(x=>{if(x.seat===s)x.seat=t});if(me===s&&isHost)me=t;sync();return}
  if(!S.on||s!==S.turn)return;
  if(m.a==='roll'&&!S.roll)roll();
  else if(m.a==='move'&&S.roll&&moves().includes(m.i))move(m.i);
@@ -1011,10 +1048,11 @@ addEventListener('pointerdown',()=>{
   for(const k in SFX)ac.decodeAudioData(Uint8Array.from(atob(SFX[k]),c=>c.charCodeAt(0)).buffer,b=>{const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.02)i++;bufs[k]={b,skip:i/b.sampleRate}})}
  ac.resume();
 });
-function play_(k){
+function play_(k,vol){
  if(!ac||muted||!bufs[k])return;const n=ac.createBufferSource();
- n.buffer=bufs[k].b;n.connect(ac.destination);n.start(0,bufs[k].skip);return n;
+ n.buffer=bufs[k].b;if(vol!=null&&vol!==1){const g=ac.createGain();g.gain.value=vol;n.connect(g);g.connect(ac.destination)}else n.connect(ac.destination);n.start(0,bufs[k].skip);return n;
 }
+const SB_VOL=.7; // soundboard volume (1 = original)
 function incoming(n){endAt=Date.now()+n.left;queue=queue.then(()=>play(n)).catch(console.error)}
 // pawn yard: a wide rectangle inside each base, on the side of the base facing the board centre.
 // Everything here is in SCREEN orientation (your own base is always bottom-left).
@@ -1133,7 +1171,7 @@ function render(){
    d.innerHTML='<span class="av"></span><span class="nm"></span><b class="cd"></b><button class="die"></button><span class="bar"></span>';
    d.children[0].textContent=p?(p.bot?'🤖':'🙂'):'';
    if(p&&!p.bot&&okCC(p.cc)){const im=new Image(),fl=String.fromCodePoint(...[...p.cc].map(ch=>127397+ch.charCodeAt(0)));im.alt=fl;im.title=p.cc;im.className='flag';im.src='https://flagcdn.com/w80/'+p.cc.toLowerCase()+'.png';im.onerror=()=>{d.children[0].classList.remove('rect');d.children[0].textContent=fl};d.children[0].textContent='';d.children[0].classList.add('rect');d.children[0].append(im)}
-   d.children[1].textContent=p?p.name:(V.tm&&!V.on?'Join '+TT().tn[c%NTM()]:'Empty');if(V.tm&&!V.on&&c!==me&&(!p||p.bot)){d.style.cursor='pointer';d.classList.add('sit');d.onclick=()=>send({a:'sit',seat:c})}if(p&&c===me){const sm=document.createElement('small');sm.textContent=' (you)';d.children[1].append(sm)}d.title=p?p.name:'';
+   d.children[1].textContent=p?p.name:(!V.on&&V.win<0?(V.tm?'Join '+TT().tn[c%NTM()]:'🪑 Sit here'):'Empty');if(!V.on&&V.win<0&&c!==me&&(!p||p.bot)){d.style.cursor='pointer';d.classList.add('sit');d.title=(p?'Swap seats with '+p.name:'Sit here');d.onclick=()=>send({a:'sit',seat:c})}if(p&&c===me){const sm=document.createElement('small');sm.textContent=' (you)';d.children[1].append(sm)}d.title=p?p.name:'';
    const die=d.children[3];applyDice(die,NP===6?diceSkin:p&&p.dk);
    const val=V.rc===c&&V.die?V.die:0;
    const face=v=>{const f=document.createElement('div');f.className='face';const pips=['4','26','246','0268','02468','023568'][v-1];
@@ -1165,7 +1203,7 @@ function render(){
    }
   }
  });
- $('status').textContent=V.note+(V.on&&V.turn===me?(V.roll?' · pick a piece':' · your roll'):'');
+ $('status').textContent=(me<0?'👀 You are watching · ':'')+V.note+(V.on&&V.turn===me?(V.roll?' · pick a piece':' · your roll'):'')+(!V.on&&V.win<0&&me>=0?' · click an empty seat to move':'')+(!V.on&&V.win<0&&me<0?' · click an empty seat to play':'');renderSpecs();
  $('start').hidden=$('addbot').hidden=!isHost||V.on;
  $('start').disabled=V.tm?new Set(V.p.map((p,i)=>p?i%NTM():-1).filter(x=>x>=0)).size<2:V.p.filter(Boolean).length<2;updKB();
 }
@@ -1219,9 +1257,9 @@ function updKB(){
  a.forEach((o,i)=>{const r=document.createElement('div');r.className='r';r.style.setProperty('--c',COL[o.c]);r.innerHTML='<em>'+(i+1)+'.</em><i></i><span></span><b>'+o.n+'</b>';r.children[2].textContent=o.name;k.append(r)})
 }
 function chat(m){
- if(m.sfx&&!sbMuted)play_(m.sfx);
+ if(m.sfx&&!sbMuted)play_(m.sfx,SB_VOL);
  const x=m.sfx&&BOARD.find(x=>x.id===m.sfx),d=document.createElement('div'),n=document.createElement('span');
- n.style.color=TM?ANNC[m.seat]:COL[m.seat];n.textContent=m.name+': ';d.append(n,x?iconNode(x):m.text);
+ n.style.color=m.seat<0?'#cdb8ff':(TM?ANNC[m.seat]:COL[m.seat]);n.textContent=m.name+': ';d.append(n,x?iconNode(x):m.text);
  $('log').append(d);$('log').scrollTop=1e9;
  if((x||isEmo(m.text))&&$('p'+m.seat)){const r=$('p'+m.seat).getBoundingClientRect(),e=document.createElement('span');e.className='pop';e.style.cssText=`position:fixed;left:${r.left+30}px;top:${r.top-14}px;z-index:15`;e.append(x?iconNode(x):m.text);document.body.append(e);setTimeout(()=>e.remove(),2200)}
 }
@@ -1320,6 +1358,23 @@ $('send').onclick=say;$('txt').onkeydown=e=>{if(e.key==='Enter')say()};
   const it={m,d,tn,b,t:null,orig:false};b.onclick=()=>setView(it,!it.orig);
   items.push(it);if(items.length>200)items.shift();show(it);
  };
+})();
+</script>
+<svg id="cbdefs" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<filter id="cb-p" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.0000 0.0000 0.0000 0 0  0.1200 1.0000 0.0000 0 0  0.9000 -0.7000 1.0000 0 0  0 0 0 1 0"/></filter>
+<filter id="cb-d" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.0000 0.0000 0.0000 0 0  0.0000 1.0000 0.0000 0 0  0.8000 -0.8000 1.0000 0 0  0 0 0 1 0"/></filter>
+<filter id="cb-t" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.0000 -0.5500 0.6000 0 0  0.0000 1.0000 0.0500 0 0  0.0000 0.0000 1.0000 0 0  0 0 0 1 0"/></filter>
+</defs></svg>
+<script>
+// ---- colorblind mode: a colour-correction filter over the whole game (remembered per browser, shared by all Neo games) ----
+(()=>{
+ const CB=[['','Off'],['p','Protanopia (red-weak)'],['d','Deuteranopia (green-weak)'],['t','Tritanopia (blue-weak)']];
+ const apply=v=>{['head','games','lobby','game','victory'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.filter=v?'url(#cb-'+v+')':''})};
+ const l=document.createElement('label');l.className='mrow';l.append('Colorblind: ');
+ const s=document.createElement('select');s.id='cbsel';s.setAttribute('aria-label','Colorblind mode');CB.forEach(([v,t])=>s.add(new Option(t,v)));
+ let v='';try{v=localStorage.cbmode||''}catch(e){}if(!CB.some(x=>x[0]===v))v='';s.value=v;apply(v);
+ s.onchange=()=>{try{localStorage.cbmode=s.value}catch(e){}apply(s.value)};
+ l.append(s);const bar=document.getElementById('bar'),snd=document.getElementById('sounds');bar.insertBefore(l,snd);
 })();
 </script>
 <footer id="legal">© 2026 Neo · Ludo on Crack · All rights reserved. Copying, redistributing or reselling this game or its code without written permission is not allowed.</footer>
