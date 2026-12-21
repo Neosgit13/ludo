@@ -556,8 +556,8 @@ function move(i){
   if(th)ann.push({s:{3:'spree',4:'dom',5:'mega',6:'unst',7:'wick',8:'mons',9:'god',10:'holy'}[th],seat:c});
   S.ann=ann;S.an=(S.an||0)+1;
  }
- if(kc&&NP===6){
-  // 6p bonus: a kill puts a fresh pawn on the start field of the killer and (in team mode) of the partner
+ if(kc&&(NP===6||S.tm)){
+  // bonus: a kill puts a fresh pawn on the start field of the killer (6 players) and of the partner (team mode, 4 and 6 players)
   const who=[c];if(S.tm){const q=(c+NTM())%NP;if(S.p[q])who.push(q)}
   let gave=0;who.forEach(k=>{const j=S.t[k].findIndex(p=>p<0);if(j>=0){S.t[k][j]=0;gave++}});
   if(gave)S.note+=S.tm?' Team gets a free pawn! 🎁':' Free pawn! 🎁';
