@@ -229,7 +229,7 @@ body{padding-bottom:58px!important}
 <div id="lcol"><div id="bar"><label class="mrow">Board skin: <select id="skin" aria-label="Board skin"></select></label><label class="mrow">Pawn skin: <select id="peon" aria-label="Pawn style"></select></label><label class="mrow">Dice skin: <select id="dice" aria-label="Dice style"></select></label><div id="sounds"><h3>🎛️ Soundboard <button id="sbmute" type="button" title="Mute soundboard sounds" aria-label="Mute soundboard sounds">🔊</button></h3></div></div><div id="specs" hidden></div></div>
 <div id="left"><div id="announcer"></div><div id="wrap"><svg id="bd" viewBox="0 0 15 15"></svg><div id="wait">Waiting for Players…</div></div><div id="cards"></div><p><span id="status"></span> <b id="clock"></b></p></div>
 <div id="side">
-<div><button id="inv">Copy invite link</button> <button id="start">Start</button> <button id="addbot">+ Bot</button></div>
+<div><button id="inv">Copy invite link</button> <button id="start">Start</button> <button id="addbot">+ Bot</button> <button id="restart" hidden>🔄 Restart</button></div>
 <div id="chatbox"><div id="log"></div>
 <div id="say"><input id="txt" maxlength="200" placeholder="Message"><button id="send">Send</button><button id="ebtn" aria-label="Emojis">😀</button></div>
 <div id="epanel" hidden><div id="etabs"></div><div id="egrid"></div></div></div>
@@ -271,7 +271,7 @@ function build6(){
  LANE=[...Array(G6.L-1).keys()].map(i=>i+1).map(i=>[0,1,2,3,4,5].map(c=>cell(c,i,0)));
 }
 function setNP(n,sh){
- SH=n===6&&!!sh;F6=SH?6.6/7.6:1;G6.L=SH?4:5;T6.B=SH?6.55:7.55;T6.G=SH?4.76:5.2;T6.DISC=SH?.8:.9;M6=12.5-8.03*F6;S6=25-2*M6;
+ SH=n===6&&!!sh;F6=SH?6.6/7.6:1;G6.L=SH?4:5;T6.B=SH?6.55:7.55;T6.G=SH?4.8:5.2;T6.DISC=SH?.66:.9;T6.R=SH?.27:.34;M6=12.5-8.03*F6;S6=25-2*M6;
  const A=n===6?2*G6.L+1:13;NP=n;RING=A*n;RP=RING-2;HOMEP=n===6?RING+G6.L-2:RING+4;START=Array.from({length:n},(_,c)=>A*c);SAFE=n===6?[...START,...START.map(i=>(i-(SH?4:5)+RING)%RING)]:START;
  if(n===6)build6();else{PATH=PATH4;LANE=LANE4}
  $('wrap').classList.toggle('six',n===6);$('left').classList.toggle('six',n===6);
@@ -598,6 +598,7 @@ function hostMenu(e,c){
  e.preventDefault();closeHMenu();const p=S.p[c];
  const items=[];
  if(p&&p.bot)items.push(['🦵 Kick bot',()=>hostKick(c)]);
+ if(!p)items.push(['🤖 Add bot here',()=>addBot(c)]);
  if(!p||p.bot)(S.spec||[]).forEach(x=>items.push(['🎮 Put '+x.name+' here',()=>hostPlace(x.key,c)]));
  if(!items.length)return;
  const m=document.createElement('div');m.id='hmenu';
@@ -607,7 +608,7 @@ function hostMenu(e,c){
  const r=m.getBoundingClientRect();m.style.left=Math.min(e.clientX,innerWidth-r.width-6)+'px';m.style.top=Math.min(e.clientY,innerHeight-r.height-6)+'px';hmenu=m;
 }
 function hostPlate(d,c,p){
- const canMenu=(p&&p.bot)||(!p&&(S.spec||[]).length&&(S.on||S.win<0));
+ const canMenu=!!(p&&p.bot)||!p;
  if(canMenu)d.oncontextmenu=e=>hostMenu(e,c);
  if(!S.on&&p){d.draggable=true;d.ondragstart=e=>{closeHMenu();e.dataTransfer.setData('text/plain','p:'+c);e.dataTransfer.effectAllowed='move'}}
  d.ondragover=e=>{if(!S.on||!p||p.bot){e.preventDefault();d.classList.add('dropok')}};
@@ -1129,7 +1130,7 @@ function draw(){
  const g1=el('g',{transform:`rotate(${rot} ${CX} ${CX})`});b.append(g1);
  const can=!busy&&V.on&&V.roll&&V.turn===me?moves(V):[],cells={},list=[];
  V.t.forEach((t,c)=>V.p[c]&&t.forEach((p,i)=>{
-  const[x,y]=spot(c,i,p),o={c,i,x,y,s:p<0?(NP===6?.7:1.2):.95,ok:c===me&&can.includes(i),up:hop===c+'-'+i};
+  const[x,y]=spot(c,i,p),o={c,i,x,y,s:p<0?(NP===6?(SH?.58:.7):1.2):.95,ok:c===me&&can.includes(i),up:hop===c+'-'+i};
   list.push(o);if(!o.up&&p>=0)(cells[x+','+y]=cells[x+','+y]||[]).push(o);
  }));
  // several pawns on one field: shrink them and give each its own corner
@@ -1199,7 +1200,7 @@ function glide(c,i,p,ms,height){
   let t0;
   const step=now=>{
    t0??=now;const u=Math.min(1,(now-t0)/ms),e=u*u*(3-2*u),o=els[c+'-'+i],lift=Math.sin(Math.PI*u)*height;
-   o.x=a[0]+(z[0]-a[0])*e;o.y=a[1]+(z[1]-a[1])*e;o.s=sc+((p<0?(NP===6?.7:1.2):.95)-sc)*e;
+   o.x=a[0]+(z[0]-a[0])*e;o.y=a[1]+(z[1]-a[1])*e;o.s=sc+((p<0?(NP===6?(SH?.58:.7):1.2):.95)-sc)*e;
    o.g.setAttribute('transform',`translate(${o.x} ${o.y}) rotate(${-o.rot})`);
    o.h.setAttribute('transform',`translate(0 ${-lift}) scale(${o.s*(1+lift*.25)})`);
    u<1?requestAnimationFrame(step):done();
@@ -1265,7 +1266,7 @@ async function play(n){
     for(let p=was<0?0:was+1;p<=to;p++){await glide(c,i,p,234,.45);V.t[c][i]=p;play_('move')}
     if(to===HOMEP&&n.win<0)play_('tada');
    }
-   for(let c=0;c<NP;c++)for(let i=0;i<S.t[c].length;i++)if(n.t[c][i]<0&&V.t[c][i]>=0&&n.p[c]){
+   for(let c=0;c<NP;c++)for(let i=0;i<S.t[c].length;i++)if(n.t[c][i]<0&&V.t[c][i]>=0&&n.p[c]&&(n.rs||0)===(V.rs||0)){
     announce(n);hop=c+'-'+i;render();play_('boom');boom(spot(c,i,V.t[c][i]));await sleep(450);
     for(let p=V.t[c][i]-1;p>=0;p--){await glide(c,i,p,45,.08);V.t[c][i]=p}
     await glide(c,i,-1,300,.8);V.t[c][i]=-1;
@@ -1285,10 +1286,10 @@ function render(){
  [...Array(NP).keys()].forEach(c=>{
    {
     const six=NP===6,pos=six?0:(c-me+3)%4,p=V.p[c],d=document.createElement('div');
-    if(six){const[sx,sy]=scr6(...base6(c)),ux=sx-G6.C,uy=sy-G6.C,L=Math.hypot(ux,uy),RC=6.95*F6,W=4.05*F6,H=1.35*F6,cx=G6.C+ux/L*RC,cy=G6.C+uy/L*RC;
+    if(six){const[sx,sy]=scr6(...base6(c)),ux=sx-G6.C,uy=sy-G6.C,L=Math.hypot(ux,uy),RC=SH?6.05:6.95,W=SH?2.75:4.05,H=SH?.85:1.35,cx=G6.C+ux/L*RC,cy=G6.C+uy/L*RC;
  let ang=Math.atan2(uy,ux)*180/Math.PI+90;ang=((ang%360)+540)%360-180;if(ang>90)ang-=180;if(ang<=-90)ang+=180;
  d.style.transform='rotate('+ang+'deg)';
- d.style.left=((cx-W/2-M6)/S6*100)+'%';d.style.top=((cy-H/2-M6)/S6*100)+'%';d.style.width=(W/S6*100)+'%';d.style.height=(H/S6*100)+'%'}
+ d.style.left=((cx-W/2-M6)/S6*100)+'%';d.style.top=((cy-H/2-M6)/S6*100)+'%';d.style.width=(W/S6*100)+'%';d.style.height=(H/S6*100)+'%';if(SH)d.style.setProperty('--u','calc(100cqw / 16.06 * .71)')}
     if(!six){d.style.left=((BASE[pos][0]+BX)/15*100)+'%';d.style.top=((BASE[pos][1]+boxTop(pos))/15*100)+'%';
     d.style.width=(BW/15*100)+'%';d.style.height=(BH/15*100)+'%';}
    d.className='pl'+(six?' six6':'')+(V.on&&V.turn===c?' on':'')+((V.streak&&V.streak[c]>=3&&V.p[c])?' fire':'');d.id='p'+c;d.style.setProperty('--c',COL[c]);
@@ -1328,7 +1329,7 @@ function render(){
   }
  });
  $('status').textContent=(me<0?'👀 You are watching · ':'')+V.note+(V.on&&V.turn===me?(V.roll?' · pick a piece':' · your roll'):'')+(!V.on&&V.win<0&&me>=0?' · click an empty seat to move':'')+(!V.on&&V.win<0&&me<0?' · click an empty seat to play':'');renderSpecs();
- $('start').hidden=$('addbot').hidden=!isHost||V.on;
+ $('start').hidden=!isHost||V.on;$('addbot').hidden=!isHost||(V.on&&!V.p.some(p=>!p));$('restart').hidden=!isHost||!V.on;
  $('start').disabled=V.tm?new Set(V.p.map((p,i)=>p?i%NTM():-1).filter(x=>x>=0)).size<2:V.p.filter(Boolean).length<2;updKB();
 }
 // ---- Wins leaderboard: one retained message on the same public relays the game uses ----
@@ -1388,7 +1389,12 @@ function chat(m){
  if((x||isEmo(m.text))&&$('p'+m.seat)){const r=$('p'+m.seat).getBoundingClientRect(),e=document.createElement('span');e.className='pop';e.style.cssText=`position:fixed;left:${r.left+30}px;top:${r.top-14}px;z-index:15`;e.append(x?iconNode(x):m.text);document.body.append(e);setTimeout(()=>e.remove(),2200)}
 }
 $('start').onclick=()=>{S.lbDone=false;if(S.tm&&new Set(S.p.map((p,i)=>p?i%NTM():-1).filter(x=>x>=0)).size<2)return;S.on=true;S.win=-1;S.t=S.t.map(()=>NP===6?[-1,-1,-1]:[-1,-1,-1,-1]);S.turn=S.p.findIndex(Boolean);S.die=0;S.roll=false;S.tries=S.six=0;S.note='Game on!';S.streak=zn();S.knocks=zn();S.fb=false;S.ann=null;S.anim=0;clock();sync()};
-$('addbot').onclick=()=>{const s=ORDER(NP).find(i=>!S.p[i]);if(s){S.p[s]={name:'Bot '+s,bot:true,dk:Object.keys(DICE)[Math.floor(Math.random()*Object.keys(DICE).length)]};sync()}};
+function addBot(s){if(!isHost||s==null||s<0||S.p[s])return;S.p[s]={name:'Bot '+s,bot:true,dk:Object.keys(DICE)[Math.floor(Math.random()*Object.keys(DICE).length)]};
+ if(S.on){S.t[s]=S.t[s].map(()=>-1);S.note='🤖 '+S.p[s].name+' joins the game'}sync()}
+$('addbot').onclick=()=>addBot(ORDER(NP).concat([0]).find(i=>!S.p[i]));
+// host restarts the running game: same seats, everyone's pawns back to base, then back to the lobby until the host presses Start
+$('restart').onclick=()=>{if(!isHost||!S.on)return;if(!confirm('Restart the game? Everyone\'s pawns go back to base and the game waits until you press Start.'))return;
+ clearTimeout(timer);S.rs=(S.rs||0)+1;S.on=false;S.win=-1;S.t=S.t.map(()=>NP===6?[-1,-1,-1]:[-1,-1,-1,-1]);S.turn=S.p.findIndex(Boolean);S.die=0;S.roll=false;S.tries=S.six=0;S.streak=zn();S.knocks=zn();S.fb=false;S.ann=null;S.anim=0;S.note='🔄 The host reset the game. Press Start when everyone is ready';sync()};
 $('inv').onclick=()=>{
  const link=location.href.split('?')[0]+'?r='+S.id;
  if(location.protocol==='file:'){$('status').textContent='Upload this file online first, then friends can open your link.';return}
