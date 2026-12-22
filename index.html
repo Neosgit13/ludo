@@ -220,17 +220,21 @@ body{padding-bottom:58px!important}
 .sbvrow input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 8px #19e3ff}
 .sbvrow input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 8px #19e3ff}
 .sbvrow span{min-width:38px;text-align:right;font-variant-numeric:tabular-nums;opacity:.85}
+
+#log .sys{color:#b9a8ff;font-style:italic;font-size:.92em;opacity:.9}
 </style></head><body>
 <div id="head"><h1 data-text="Ludo on Crack">Ludo on Crack</h1><button id="mute" aria-label="Mute sounds">🔊</button><button id="fs" aria-label="Full screen" title="Full screen" hidden>⛶</button></div>
 <style>#games{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px auto 10px}#games a{--n:#19e3ff;padding:6px 14px;border-radius:12px;font:700 14px Fredoka,"Trebuchet MS",sans-serif;color:var(--n);text-decoration:none;text-shadow:0 0 6px var(--n);border:1.5px solid var(--n);background:#0b0824b3;box-shadow:0 0 10px -3px var(--n);white-space:nowrap}#games a:hover{color:#fff;box-shadow:0 0 16px -2px var(--n)}#games a.on{color:#2a1a00;text-shadow:none;border-color:#fff;background:linear-gradient(135deg,#ffd23c,#ff9a1f);box-shadow:0 0 12px #ffd23c99;pointer-events:none}</style>
 <nav id="games"><a data-g="ludo" href="../ludo/" target="_blank">🎲 Ludo on Crack</a><a data-g="uno" href="../uno/" target="_blank">🃏 Neo's Uno</a><a data-g="ur" href="../ur/" target="_blank">🌸 Neo's Royal Game of Ur</a><a data-g="poker" href="../poker/" target="_blank">♠️ Neo's Texas Hold'em</a></nav>
 <script>
-// ---- overall volume: every game sound goes through one master volume (0-150%, remembered on this device) ----
-let mVol=1;try{const v=parseFloat(localStorage.mvol);if(v>=0&&v<=1.5)mVol=v}catch(e){}
+// ---- overall volume: every game sound goes through one master volume (0-100%, remembered on this device) ----
+let mVol=1;try{const v=parseFloat(localStorage.mvol);if(v>=0)mVol=Math.min(1,v)}catch(e){}
 let masterG=null;
-function masterInstall(c){try{masterG=c.createGain();masterG.gain.value=mVol;masterG.connect(c.destination);Object.defineProperty(c,'destination',{value:masterG,configurable:true})}catch(e){console.error(e)}}
-function mVolUI(){const r=document.getElementById('mvol');if(!r)return;r.value=Math.round(mVol*100);document.getElementById('mvolv').textContent=Math.round(mVol*100)+'%';r.style.setProperty('--p',(mVol/1.5*100)+'%')}
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='mvol'){mVol=+e.target.value/100;try{localStorage.mvol=mVol}catch(_){}if(masterG)masterG.gain.value=mVol;mVolUI()}});
+// slider % -> signal strength so that the % is how loud it SOUNDS (50% = half as loud)
+const pv=x=>x<=0?0:Math.pow(x,Math.log2(10)/2);
+function masterInstall(c){try{masterG=c.createGain();masterG.gain.value=pv(mVol);const lim=c.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;masterG.connect(lim);lim.connect(c.destination);Object.defineProperty(c,'destination',{value:masterG,configurable:true})}catch(e){console.error(e)}}
+function mVolUI(){const r=document.getElementById('mvol');if(!r)return;r.value=Math.round(mVol*100);document.getElementById('mvolv').textContent=Math.round(mVol*100)+'%';r.style.setProperty('--p',(mVol*100)+'%')}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='mvol'){mVol=+e.target.value/100;try{localStorage.mvol=mVol}catch(_){}if(masterG)masterG.gain.value=pv(mVol);mVolUI()}});
 </script>
 <script>document.querySelectorAll('#games a').forEach(a=>{if(location.pathname.toLowerCase().includes('/'+a.dataset.g+'/'))a.classList.add('on')})</script>
 
@@ -244,7 +248,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='mvol'){mVol=+e
 <p id="msg"></p>
 </div>
 <div id="game">
-<div id="lcol"><div id="bar"><label class="mrow">Board skin: <select id="skin" aria-label="Board skin"></select></label><label class="mrow">Pawn skin: <select id="peon" aria-label="Pawn style"></select></label><label class="mrow">Dice skin: <select id="dice" aria-label="Dice style"></select></label><div id="sounds"><h3>🎛️ Soundboard <button id="sbmute" type="button" title="Mute soundboard sounds" aria-label="Mute soundboard sounds">🔊</button></h3><label class="sbvrow" title="Soundboard volume (only on your device)"><input id="sbvol" type="range" min="0" max="150" step="5" value="100" aria-label="Soundboard volume"><span id="sbvolv">100%</span></label></div></div><div id="specs" hidden></div></div>
+<div id="lcol"><div id="bar"><label class="mrow">Board skin: <select id="skin" aria-label="Board skin"></select></label><label class="mrow">Pawn skin: <select id="peon" aria-label="Pawn style"></select></label><label class="mrow">Dice skin: <select id="dice" aria-label="Dice style"></select></label><div id="sounds"><h3>🎛️ Soundboard <button id="sbmute" type="button" title="Mute soundboard sounds" aria-label="Mute soundboard sounds">🔊</button></h3><label class="sbvrow" title="Soundboard volume (only on your device)"><input id="sbvol" type="range" min="0" max="100" step="5" value="100" aria-label="Soundboard volume"><span id="sbvolv">100%</span></label></div></div><div id="specs" hidden></div></div>
 <div id="left"><div id="announcer"></div><div id="wrap"><svg id="bd" viewBox="0 0 15 15"></svg><div id="wait">Waiting for Players…</div></div><div id="cards"></div><p><span id="status"></span> <b id="clock"></b></p></div>
 <div id="side">
 <div><button id="inv">Copy invite link</button> <button id="start">Start</button> <button id="addbot">+ Bot</button> <button id="restart" hidden>🔄 Restart</button> <button id="rdybtn" hidden>✅ Ready check</button></div>
@@ -324,7 +328,17 @@ const T_ROOM="This room isn't open. Ask the host to keep their game tab open, or
 let netTimer,icePoll,joinRetry,netRun=0,joined=false,opened=false,peerGone=false,mq=null,mqConns={},tx=null,txVia='',joinId='';
 const rnd=()=>Math.random().toString(36).slice(2,7);
 const okKey=k=>typeof k==='string'&&/^[a-z0-9]{1,24}$/.test(k);
+// ---- extra relays on the normal web port 443, for networks that block the other ports (mobile data, school/work wifi, VPNs) ----
+const P443={W:['wss://mqtt.eclipseprojects.io:443/mqtt',{}],V:['wss://demo.tbmq.io:443/mqtt',{username:'demo'}]};
+let mq2=null,mqConns2={};
+function open443(ms){
+ // try all of them at once, keep the first that answers
+ return new Promise(res=>{const ks=Object.keys(P443);let left=ks.length,won=false;
+  ks.forEach(k=>mqOpen(P443[k][0],{...P443[k][1],keepalive:120},ms).then(c=>{if(won){try{c.end(true)}catch(e){}return}won=true;res({c,m:k})}).catch(()=>{if(--left===0&&!won)res(null)}));
+ });
+}
 function closeAll(){
+ try{mq2&&mq2.end(true)}catch(e){}mq2=null;mqConns2={};
  try{peer&&peer.destroy()}catch(e){}peer=null;hostConn=null;
  try{mq&&mq.end(true)}catch(e){}mq=null;tx=null;
 }
@@ -368,12 +382,14 @@ async function startHost(name){
  const run=++netRun;
  netStage('1/3 Setting up the room…',30000,T_SERVICE);
  let id='',relay=null;
+ const r2=await open443(4000);if(run!==netRun){try{r2&&r2.c.end(true)}catch(e){}return}
+ const relay2=r2?r2.c:null,r2m=r2?r2.m:'';
  for(let i=0;i<BROKERS.length&&!relay;i++){
-  const tid=i+rnd();
+  const tid=i+r2m+rnd();
   try{relay=await mqOpen(BROKERS[i],{keepalive:120,will:{topic:TP+tid+'/all',payload:JSON.stringify({a:'hostgone'}),qos:0}},5000);id=tid}catch(e){}
   if(run!==netRun){try{relay&&relay.end(true)}catch(e){}return}
  }
- if(!relay)id='x'+rnd();
+ if(!relay)id=(relay2?'9'+r2m:'x')+rnd();
  mq=relay;
  const ready=()=>{
   if(joined)return;
@@ -395,6 +411,21 @@ async function startHost(name){
    host(cc,o.m);
   });
   relay.on('connect',()=>{if(joined)sync()});
+  ready();
+ }
+ if(relay2){
+  mq2=relay2;
+  relay2.subscribe(TP+id+'/up');
+  relay2.on('message',(t,b)=>{
+   let o;try{o=JSON.parse(b.toString())}catch(e){return}
+   if(!o||!okKey(o.k)||!o.m||typeof o.m!=='object')return;
+   let cc=mqConns2[o.k];
+   if(!cc)cc=mqConns2[o.k]={t:'mq',key:o.k,send:x=>{try{relay2.publish(TP+id+'/dn/'+o.k,JSON.stringify(x))}catch(e){}}};
+   if(o.m.a==='bye'){delete mqConns2[o.k];gone(cc);return}
+   if(o.m.a==='join')o.m.key=o.k;
+   host(cc,o.m);
+  });
+  relay2.on('connect',()=>{if(joined)sync()});
   ready();
  }
  if(typeof Peer!=='undefined'){
@@ -432,10 +463,11 @@ function startJoin(name,id){lastJoinName=name;
  const shown=()=>{if(!joined&&run===netRun)$('msg').textContent='2/3 Connecting to the host… (relay: '+relayState+', direct: '+directState+')'};
  netStage('2/3 Connecting to the host…',22000,fail);shown();
  const idx=/^[0-9]/.test(id)?+id[0]:-1,UP=TP+id+'/up';
- if(idx>=0&&idx<BROKERS.length&&typeof mqtt!=='undefined'){
-  mqOpen(BROKERS[idx],{keepalive:40,will:{topic:UP,payload:JSON.stringify({k:key,m:{a:'bye'}}),qos:0}},8000).then(c=>{
-   if(run!==netRun||joined){try{c.end(true)}catch(e){}return}
-   mq=c;opened=true;relayState='connected';shown();
+ let relayWon=false;
+ const tryRel=(url,xo)=>{
+  mqOpen(url,{...xo,keepalive:40,will:{topic:UP,payload:JSON.stringify({k:key,m:{a:'bye'}}),qos:0}},8000).then(c=>{
+   if(run!==netRun||joined||relayWon){try{c.end(true)}catch(e){}return}
+   relayWon=true;mq=c;opened=true;relayState='connected';shown();
    c.subscribe([TP+id+'/dn/'+key,TP+id+'/all']);
    c.on('message',(t,b)=>{
     let m;try{m=JSON.parse(b.toString())}catch(e){return}
@@ -446,7 +478,11 @@ function startJoin(name,id){lastJoinName=name;
    hi();joinRetry=setInterval(hi,2500);
    c.on('connect',()=>{if(joined&&txVia==='mq')c.publish(UP,hello)});
   }).catch(()=>{if(run===netRun){relayState='unreachable';shown()}});
- }else relayState='n/a';
+ };
+ const R2=P443[id[1]];let anyRel=false;
+ if(idx>=0&&idx<BROKERS.length&&typeof mqtt!=='undefined'){anyRel=true;tryRel(BROKERS[idx],{})}
+ if(R2&&typeof mqtt!=='undefined'){anyRel=true;tryRel(R2[0],R2[1])}
+ if(!anyRel)relayState='n/a';
  if(typeof Peer!=='undefined'){
   peer=new Peer({config:ICE});
   peer.on('error',e=>{
@@ -515,7 +551,7 @@ function renderRules(){
  $('rulesb').insertAdjacentHTML('afterbegin','<div class="rh">'+L[0]+'</div>');
 }
 function renderSpecs(){renderRules();
- const can=V&&!V.on&&V.win<0&&me>=0,bx=$('specs');if(bx){bx.classList.toggle('can',!!can);bx.title=can?'Click to leave your seat and watch':'';bx.onclick=can?()=>send({a:'spec'}):null}
+ const can=V&&!V.on&&me>=0,bx=$('specs');if(bx){bx.classList.toggle('can',!!can);bx.title=can?'Click to leave your seat and watch':'';bx.onclick=can?()=>send({a:'spec'}):null}
  const sb=$('sounds');if(sb){sb.classList.toggle('nospec',me<0);sb.title=me<0?'Spectators can only use the chat':''}
  const b=$('specs');if(!b||!V)return;b.hidden=false;const L=V.spec||[];
  b.textContent='';const h=document.createElement('h4');h.textContent='👀 Spectators ('+L.length+')';b.append(h);
@@ -570,14 +606,16 @@ function host(c,m){
 function addSpec(c,m){
  S.spec=S.spec||[];c.spec=true;c.seat=null;c.key=m.key;c.sname=String(m.name).slice(0,14);
  const cc=okCC(String(m.cc))?m.cc:'';const ex=S.spec.find(x=>x.key===m.key);
- if(ex){ex.name=c.sname;ex.cc=cc}else S.spec.push({key:m.key,name:c.sname,cc});
+ if(ex){ex.name=c.sname;ex.cc=cc}else{S.spec.push({key:m.key,name:c.sname,cc});sysMsg('👀 '+c.sname+' is now watching')}
  conns=conns.filter(x=>x===c||!(x.spec&&x.key===m.key&&x.t===c.t));if(!conns.includes(c))conns.push(c);sync();
 }
+// grey info line in everyone's chat
+function sysMsg(t){const o={a:'chat',seat:-1,sys:true,name:'',text:t};conns.forEach(c=>c.send(o));chat(o)}
 function dropSpec(k){if(S.spec)S.spec=S.spec.filter(x=>x.key!==k)}
 let hostSpec=null; // the host's own spectator entry while the host is watching
 function toSpec(s){
- if(S.on||S.win>=0||!S.p[s]||S.p[s].bot)return;
- const p=S.p[s];S.p[s]=null;S.spec=S.spec||[];dropSpec(p.key);S.spec.push({key:p.key,name:p.name,cc:p.cc||''});
+ if(S.on||!S.p[s]||S.p[s].bot)return;
+ const p=S.p[s];S.p[s]=null;S.spec=S.spec||[];dropSpec(p.key);S.spec.push({key:p.key,name:p.name,cc:p.cc||''});sysMsg('👀 '+p.name+' left their seat and is now watching');
  if(isHost&&s===me){me=-1;hostSpec={spec:true,host:true,key:p.key,sname:p.name,send(){}}}
  else conns.forEach(c=>{if(c.seat===s){c.spec=true;c.seat=null;c.key=p.key;c.sname=p.name}});
  sync();
@@ -1166,8 +1204,9 @@ function draw(){
  BASE.forEach(([x,y],c)=>{
   sq(x,y,6,COL[c],{rx:.4});
  });
- PATH.forEach(([x,y],i)=>sq(x,y,1,START.includes(i)?COL[START.indexOf(i)]:k.pat?'url(#cp'+((i*5+(i>>2))%(k.nv||4))+')':k.cell));
- LANE.forEach(l=>l.forEach(([x,y],c)=>sq(x,y,1,COL[c])));
+ const cq=(x,y,fill)=>sq(x+.03,y+.03,.94,fill,{rx:.07}); // rounded squares with a small gap, like the 6 player board
+ PATH.forEach(([x,y],i)=>cq(x,y,START.includes(i)?COL[START.indexOf(i)]:k.pat?'url(#cp'+((i*5+(i>>2))%(k.nv||4))+')':k.cell));
+ LANE.forEach(l=>l.forEach(([x,y],c)=>cq(x,y,COL[c])));
  ['6,6 6,9','6,6 9,6','9,6 9,9','6,9 9,9'].forEach((p,c)=>g0.append(el('polygon',{points:p+' 7.5,7.5',fill:COL[c],stroke:k.line,'stroke-width':.05})));
  COL.slice(0,4).forEach((f,c)=>g0.append(el('path',{d:'M7.25 .35L7.5 .62L7.75 .35',fill:'none',stroke:f,'stroke-width':.18,transform:`rotate(${(c-1)*90} 7.5 7.5)`})));
  b.append(gS);
@@ -1229,9 +1268,9 @@ function play_(k,vol){
  n.buffer=bufs[k].b;if(vol!=null&&vol!==1){const g=ac.createGain();g.gain.value=vol;n.connect(g);g.connect(ac.destination)}else n.connect(ac.destination);n.start(0,bufs[k].skip);return n;
 }
 const SB_VOL=.7;
-// soundboard volume slider (0-150%), remembered on this device
-let sbV=1;try{const v=parseFloat(localStorage.sbvol);if(v>=0&&v<=1.5)sbV=v}catch(e){}
-function sbVolUI(){const r=document.getElementById('sbvol');if(!r)return;r.value=Math.round(sbV*100);document.getElementById('sbvolv').textContent=Math.round(sbV*100)+'%';r.style.setProperty('--p',(sbV/1.5*100)+'%')}
+// soundboard volume slider (0-100%), remembered on this device
+let sbV=1;try{const v=parseFloat(localStorage.sbvol);if(v>=0)sbV=Math.min(1,v)}catch(e){}
+function sbVolUI(){const r=document.getElementById('sbvol');if(!r)return;r.value=Math.round(sbV*100);document.getElementById('sbvolv').textContent=Math.round(sbV*100)+'%';r.style.setProperty('--p',(sbV*100)+'%')}
 addEventListener('DOMContentLoaded',sbVolUI);setTimeout(sbVolUI,0);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='sbvol'){sbV=+e.target.value/100;try{localStorage.sbvol=sbV}catch(_){}sbVolUI()}}); // soundboard volume (1 = original)
 let pend=0;
@@ -1357,7 +1396,7 @@ function render(){
    d.innerHTML='<span class="av"></span><span class="nm"></span><b class="cd"></b><button class="die"></button><span class="bar"></span>';
    d.children[0].textContent=p?(p.bot?'🤖':'🙂'):'';
    if(p&&!p.bot&&okCC(p.cc)){const im=new Image(),fl=String.fromCodePoint(...[...p.cc].map(ch=>127397+ch.charCodeAt(0)));im.alt=fl;im.title=p.cc;im.className='flag';im.src='https://flagcdn.com/w80/'+p.cc.toLowerCase()+'.png';im.onerror=()=>{d.children[0].classList.remove('rect');d.children[0].textContent=fl};d.children[0].textContent='';d.children[0].classList.add('rect');d.children[0].append(im)}
-   d.children[1].textContent=p?p.name:(!V.on&&V.win<0?(V.tm?'Join '+TT().tn[c%NTM()]:'🪑 Sit here'):'Empty');if(!V.on&&V.win<0&&c!==me&&(!p||p.bot)){d.style.cursor='pointer';d.classList.add('sit');d.title=(p?'Swap seats with '+p.name:'Sit here');d.onclick=()=>send({a:'sit',seat:c})}if(p&&c===me){const sm=document.createElement('small');sm.textContent=' (you)';d.children[1].append(sm)}d.title=p?p.name:'';if(isHost)hostPlate(d,c,S.p[c]);
+   d.children[1].textContent=p?p.name:(!V.on?(V.tm?'Join '+TT().tn[c%NTM()]:'🪑 Sit here'):'Empty');if(!V.on&&c!==me&&(!p||p.bot)){d.style.cursor='pointer';d.classList.add('sit');d.title=(p?'Swap seats with '+p.name:'Sit here');d.onclick=()=>send({a:'sit',seat:c})}if(p&&c===me){const sm=document.createElement('small');sm.textContent=' (you)';d.children[1].append(sm)}d.title=p?p.name:'';if(isHost)hostPlate(d,c,S.p[c]);
    const die=d.children[3];applyDice(die,NP===6?diceSkin:p&&p.dk);
    const val=V.rc===c&&V.die?V.die:0;
    const face=v=>{const f=document.createElement('div');f.className='face';const pips=['4','26','246','0268','02468','023568'][v-1];
@@ -1390,7 +1429,7 @@ function render(){
    }
   }
  });
- $('status').textContent=(me<0?'👀 You are watching · ':'')+V.note+(V.on&&V.turn===me?(V.roll?' · pick a piece':' · your roll'):'')+(!V.on&&V.win<0&&me>=0?' · click an empty seat to move':'')+(!V.on&&V.win<0&&me<0?' · click an empty seat to play':'');renderSpecs();
+ $('status').textContent=(me<0?'👀 You are watching · ':'')+V.note+(V.on&&V.turn===me?(V.roll?' · pick a piece':' · your roll'):'')+(!V.on&&me>=0?' · click an empty seat to move':'')+(!V.on&&me<0?' · click an empty seat to play':'');renderSpecs();
  $('rdybtn').hidden=!isHost;$('start').hidden=!isHost||V.on;$('addbot').hidden=!isHost||(V.on&&!V.p.some(p=>!p));$('restart').hidden=!isHost||!V.on;
  $('start').disabled=V.tm?new Set(V.p.map((p,i)=>p?i%NTM():-1).filter(x=>x>=0)).size<2:V.p.filter(Boolean).length<2;updKB();
 }
@@ -1444,7 +1483,8 @@ function updKB(){
  a.forEach((o,i)=>{const r=document.createElement('div');r.className='r';r.style.setProperty('--c',COL[o.c]);r.innerHTML='<em>'+(i+1)+'.</em><i></i><span></span><b>'+o.n+'</b>';r.children[2].textContent=o.name;k.append(r)})
 }
 function chat(m){
- if(m.sfx&&!sbMuted)(sbV>0)&&play_(m.sfx,SB_VOL*sbV);
+ if(m.sys){const d=document.createElement('div');d.className='sys';d.textContent=m.text;$('log').append(d);$('log').scrollTop=1e9;return}
+ if(m.sfx&&!sbMuted)(sbV>0)&&play_(m.sfx,SB_VOL*pv(sbV));
  const x=m.sfx&&BOARD.find(x=>x.id===m.sfx),d=document.createElement('div'),n=document.createElement('span');
  n.style.color=m.seat<0?'#cdb8ff':(TM?ANNC[m.seat]:COL[m.seat]);n.textContent=m.name+': ';d.append(n,x?iconNode(x):m.text);
  $('log').append(d);$('log').scrollTop=1e9;
@@ -1547,7 +1587,7 @@ $('send').onclick=say;$('txt').onkeydown=e=>{if(e.key==='Enter')say()};
  const base=chat;
  chat=function(m){
   base(m);const d=$('log').lastElementChild;
-  if(!d||m.sfx||!textOK(m.text)||m.seat===me)return;
+  if(!d||m.sfx||m.sys||!textOK(m.text)||m.seat===me)return;
   const tn=[...d.childNodes].find(n=>n.nodeType===3&&n.data===m.text);if(!tn)return;
   const b=document.createElement('span');b.className='trb';b.textContent='🔁';b.setAttribute('role','button');b.hidden=true;d.append(b);
   const it={m,d,tn,b,t:null,orig:false};b.onclick=()=>setView(it,!it.orig);
@@ -1594,7 +1634,7 @@ $('send').onclick=say;$('txt').onkeydown=e=>{if(e.key==='Enter')say()};
 (()=>{
  const m=document.getElementById('setm'),body=document.getElementById('setbody'),bar=document.getElementById('bar');if(!m||!bar)return;
  bar.querySelectorAll(':scope > .mrow').forEach(l=>body.append(l));
- const mv=document.createElement('div');mv.className='svrow';mv.innerHTML='🔊 Overall volume<label class="sbvrow" title="Volume of all game sounds (only on your device)"><input id="mvol" type="range" min="0" max="150" step="5" value="100" aria-label="Overall volume"><span id="mvolv">100%</span></label>';body.append(mv);mVolUI();
+ const mv=document.createElement('div');mv.className='svrow';mv.innerHTML='🔊 Overall volume<label class="sbvrow" title="Volume of all game sounds (only on your device)"><input id="mvol" type="range" min="0" max="100" step="5" value="100" aria-label="Overall volume"><span id="mvolv">100%</span></label>';body.append(mv);mVolUI();
  const vol=document.getElementById('sbvol')&&document.getElementById('sbvol').closest('.sbvrow');if(vol){const w=document.createElement('div');w.className='svrow';w.append('🎛️ Soundboard volume',vol);body.append(w)}
  const b=document.createElement('button');b.id='setbtn';b.type='button';b.textContent='⚙️ Settings';bar.prepend(b);
  let back=null;
@@ -1609,6 +1649,22 @@ $('send').onclick=say;$('txt').onkeydown=e=>{if(e.key==='Enter')say()};
   for(const id of ['rdyask','picker'])if(document.getElementById(id)&&!document.getElementById(id).hidden)return;
   e.preventDefault();open();
  },true);
+})();
+</script>
+<style>
+/* layout: settings button in the header, game links in the top left corner (without the game you are in), rules under the soundboard */
+#head #setbtn{width:auto;margin:0;padding:6px 14px;font-size:15px;border-radius:12px;align-self:center;white-space:nowrap}
+#games a.on{display:none}
+@media (min-width:1000px){#games{position:absolute;top:12px;left:12px;margin:0;flex-wrap:nowrap;gap:6px;z-index:40}#games a{padding:5px 11px;font-size:13px}}
+#bar>#rules{width:100%;box-sizing:border-box;margin-top:4px;font-size:13px}
+#bar>#rules ul,#bar>#rules ol{padding-left:16px}
+</style>
+<script>
+(()=>{
+ const sb=document.getElementById('setbtn'),fs=document.getElementById('fs'),mu=document.getElementById('mute');
+ const after=fs||mu;if(sb&&after)after.after(sb);
+ const SHORT={ludo:'🎲 Ludo',uno:'🃏 Uno',ur:'🌸 Ur',poker:'♠️ Poker'};document.querySelectorAll('#games a').forEach(a=>{if(SHORT[a.dataset.g]){a.title=a.textContent.trim();a.textContent=SHORT[a.dataset.g]}});
+ const r=document.getElementById('rules'),bar=document.getElementById('bar');if(r&&bar)bar.append(r);
 })();
 </script>
 <footer id="legal">© 2026 Neo · Ludo on Crack · All rights reserved. Copying, redistributing or reselling this game or its code without written permission is not allowed.</footer>
